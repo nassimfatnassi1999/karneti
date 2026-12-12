@@ -15,8 +15,10 @@ import 'features/settings/settings_screens.dart';
 import 'features/statements/statement_repository.dart';
 
 void main() {
-  // Staging/prod builds must point at an HTTPS server: flutter build ... --dart-define=API_BASE_URL=https://...
-  if (kReleaseMode && !apiBaseUrl.startsWith('https://')) {
+  // Release builds must point at an HTTPS server: flutter build ... --dart-define=API_BASE_URL=https://...
+  // Plain-HTTP server by IP (test VPS): opt out explicitly with --dart-define=ALLOW_HTTP=true.
+  const allowHttp = bool.fromEnvironment('ALLOW_HTTP');
+  if (kReleaseMode && !allowHttp && !apiBaseUrl.startsWith('https://')) {
     throw StateError('Release build without an HTTPS API_BASE_URL');
   }
   runApp(const ProviderScope(child: KarnetiApp()));

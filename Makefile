@@ -30,7 +30,7 @@ prod-logs:
 	$(COMPOSE_PROD) logs -f backend
 
 # First run only: env file with random secrets (never committed, see .gitignore).
-# Prod still needs KARNETI_DOMAIN and SMTP_* filled in: compose stops with a message until they are.
+# Prod still needs SMTP_* (and KARNETI_CORS_ORIGINS / KARNETI_COOKIE_SECURE, see .env.example) filled in.
 infra/.env infra/.env.prod:
 	sed -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$$(openssl rand -hex 16)|" \
 	    -e "s|^KARNETI_JWT_SECRET=.*|KARNETI_JWT_SECRET=$$(openssl rand -hex 32)|" \

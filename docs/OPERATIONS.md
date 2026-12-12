@@ -5,13 +5,13 @@ Un serveur Linux avec Docker suffit (pas de Kubernetes). Tout se lance depuis la
 ## 1. Première installation
 1. `cp infra/.env.example infra/.env.prod`, `chmod 600 infra/.env.prod`, remplir :
    `DB_PASSWORD`, `KARNETI_JWT_SECRET` (`openssl rand -base64 48`), `KARNETI_OTP_PEPPER` (`openssl rand -base64 24`),
-   `KARNETI_DOMAIN`, `SMTP_*`, `DEEPGRAM_API_KEY` (facultatif : sans clé, le vocal répond « indisponible »,
+   `KARNETI_CORS_ORIGINS`, `KARNETI_COOKIE_SECURE`, `SMTP_*`, `DEEPGRAM_API_KEY` (facultatif : sans clé, le vocal répond « indisponible »,
    la saisie manuelle reste).
 2. Phrase de sauvegarde : `openssl rand -base64 32 > /etc/karneti/backup.pass && chmod 600 /etc/karneti/backup.pass`.
    Garder une copie hors du serveur (coffre) : sans elle, les sauvegardes sont illisibles.
 3. Web : `./scripts/build-web.sh https://<domaine>` (ou l'artefact `app-<sha>` de la CI dans `app/build/web`).
 4. `make prod-deploy` (crée `infra/.env.prod` avec des secrets aléatoires au premier lancement, puis build + démarrage).
-   nginx de l'hôte : copier `infra/nginx-karneti.conf.example`, adapter le domaine, `certbot --nginx -d <domaine>`.
+   nginx de l'hôte : copier `infra/nginx-karneti.conf.example` (port 8090, HTTP par IP), ouvrir le port 8090.
 5. `./scripts/smoke.sh https://<domaine>` doit afficher uniquement des `ok`.
 
 Rien n'est publié sur Internet par Docker : le backend écoute sur `127.0.0.1:${BACKEND_PORT:-8081}` derrière nginx,

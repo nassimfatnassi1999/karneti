@@ -1,8 +1,11 @@
-# Host nginx site for Karneti. Copy to /etc/nginx/sites-available/karneti, set the domain,
-# ln -s it into sites-enabled, then: sudo nginx -t && sudo certbot --nginx -d karneti.example.com
+# Host nginx site for Karneti, served by IP over plain HTTP on its own port (80/443 stay with the other sites).
+# Copy to /etc/nginx/sites-available/karneti, ln -s it into sites-enabled, sudo nginx -t && sudo systemctl reload nginx,
+# then open the port: sudo ufw allow 8090/tcp (and in the provider's firewall if any).
+# App: flutter run --dart-define=API_BASE_URL=http://<ip>:8090 (release builds: add --dart-define=ALLOW_HTTP=true).
+# ponytail: no TLS, passwords and voice notes travel in clear; move to a domain + certbot before real users.
 server {
-    listen 80;
-    server_name karneti.example.com;
+    listen 8090;
+    server_name _;
 
     client_max_body_size 11m;   # voice notes (10 MB) + form overhead
 
@@ -15,7 +18,7 @@ server {
         proxy_read_timeout 90s;             # transcription can take up to 60 s
     }
 
-    # Flutter Web build (./scripts/build-web.sh https://<domain>), if deployed.
+    # Flutter Web build (./scripts/build-web.sh http://<ip>:8090), if deployed.
     location / {
         root /home/ubuntu/karneti/app/build/web;
         try_files $uri /index.html;
