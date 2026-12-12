@@ -6,7 +6,7 @@ Carnet de crédits pour petits commerçants. Spécification : `CLAUDE.md`, `AGEN
 ```
 app/        Flutter (Android, iOS, Windows, macOS, Linux, Web)
 backend/    Spring Boot (Java 21, Maven Wrapper)
-infra/      Compose dev (PostgreSQL + backend + Mailpit), Compose prod (+ Caddy HTTPS), .env.example
+infra/      Compose dev (PostgreSQL + backend + Mailpit), Compose prod (derrière nginx), .env.example
 scripts/    bootstrap / run / test / build, backup / restore / smoke, build-web
 docs/       Architecture, Design Book, PROGRESS, OPERATIONS, TEST_REPORT, RELEASE_NOTES, matrice, checklist prod
 prompts/    Prompts numérotés

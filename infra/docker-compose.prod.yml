@@ -1,7 +1,6 @@
-# Production-like stack (P18): TLS proxy in front, nothing else reachable from outside.
-#   cp infra/.env.example infra/.env.prod          # fill real values (never commit)
-#   ./scripts/build-web.sh https://<domain>         # Flutter Web into app/build/web
-#   docker compose -f infra/docker-compose.prod.yml --env-file infra/.env.prod up -d --wait
+# Production stack: `make prod-deploy`. TLS is terminated by the host's nginx
+# (see infra/nginx-karneti.conf.example), which proxies to the backend on 127.0.0.1.
+# Postgres is never published.
 name: karneti-prod
 services:
   postgres:
@@ -42,7 +41,7 @@ services:
       SPRING_MAIL_PASSWORD: ${SMTP_PASSWORD:-}
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
     volumes: [voice:/data/voice]                  # private audio, backed up with the DB
-    expose: ["8080"]
+    ports: ["127.0.0.1:${BACKEND_PORT:-8081}:8080"]   # loopback only: reached through nginx
     depends_on:
       postgres: { condition: service_healthy }
     healthcheck:
@@ -51,23 +50,7 @@ services:
       timeout: 3s
       retries: 30
 
-  proxy:
-    image: caddy:2.10-alpine
-    restart: unless-stopped
-    ports: ["80:80", "443:443"]
-    environment:
-      KARNETI_DOMAIN: ${KARNETI_DOMAIN}
-      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ../app/build/web:/srv/web:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      backend: { condition: service_healthy }
 
 volumes:
   pgdata:
   voice:
-  caddy_data:
-  caddy_config:
